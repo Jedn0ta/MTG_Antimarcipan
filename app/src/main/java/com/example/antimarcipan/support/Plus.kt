@@ -25,6 +25,10 @@ import com.example.antimarcipan.i18n.tr
  */
 object Plus {
     val unlocked: Boolean get() = !SupportStore.AVAILABLE || Supporter.isSupporter
+
+    /** Kódy pro recenzenty Google Play a testery (porovnává se bez ohledu na velikost písmen). */
+    private val CODES = setOf("GRIMOAR-REVIEW-2026")
+    fun redeem(code: String): Boolean = code.trim().uppercase() in CODES
 }
 
 @Composable
@@ -55,7 +59,32 @@ fun PlusOffer(feature: String, modifier: Modifier = Modifier, onClose: (() -> Un
         Button(onClick = { activity?.let { SupportStore.buy(it) } }, modifier = Modifier.fillMaxWidth()) {
             Text(tr("Odemknout") + (price?.let { " · $it" } ?: ""))
         }
-        TextButton(onClick = { SupportStore.restore() }) { Text(tr("Obnovit nákup")) }
+        val ctx = LocalContext.current
+        var askCode by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        androidx.compose.foundation.layout.Row {
+            TextButton(onClick = { SupportStore.restore() }) { Text(tr("Obnovit nákup")) }
+            TextButton(onClick = { askCode = true }) { Text(tr("Mám kód")) }
+        }
+        if (askCode) {
+            var code by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf("") }
+            var wrong by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            com.example.antimarcipan.ui.GoldDialog(
+                onDismissRequest = { askCode = false },
+                title = { Text(tr("Kód pro odemknutí")) },
+                text = {
+                    Column {
+                        androidx.compose.material3.OutlinedTextField(code, { code = it; wrong = false }, singleLine = true, label = { Text(tr("Kód")) })
+                        if (wrong) Text(tr("Neplatný kód"), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        if (Plus.redeem(code)) { Supporter.grant(ctx); askCode = false } else wrong = true
+                    }) { Text("OK") }
+                },
+                dismissButton = { TextButton(onClick = { askCode = false }) { Text(tr("Zrušit")) } },
+            )
+        }
         msg?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, textAlign = TextAlign.Center) }
         onClose?.let { TextButton(onClick = it) { Text(tr("Zavřít")) } }
     }

@@ -4,6 +4,10 @@ package com.example.antimarcipan.i18n
 val EN: Map<String, String> by lazy {
     HashMap<String, String>(1200).apply {
         put("Podle telefonu", "Phone default")
+        put("Mám kód", "I have a code")
+        put("Kód pro odemknutí", "Unlock code")
+        put("Kód", "Code")
+        put("Neplatný kód", "Invalid code")
         put("Poškození od soupeřů – Hráč {0}", "Damage from opponents – Player {0}")
         put("Zvláštní poškození počítané zvlášť od každého soupeře. Změna se odečte i ze životů. 21 od jednoho soupeře = prohra.", "Separate damage tracked per opponent. Changes are also subtracted from life. 21 from one opponent = loss.")
         put("Alternativní poškození (žetony)", "Alternative damage (counters)")
