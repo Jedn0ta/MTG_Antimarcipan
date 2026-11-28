@@ -40,13 +40,15 @@ class CollectionRepository(
     /** Kdy se naposledy aktualizovaly ceny (ms, 0 = nikdy). */
     fun lastPriceUpdate(): Long = appContext.getSharedPreferences("prices", Context.MODE_PRIVATE).getLong("last", 0L)
 
-    suspend fun refreshPrices(force: Boolean = false): Result<Int> = runCatching {
+    suspend fun refreshPrices(force: Boolean = false, progress: (Float) -> Unit = {}): Result<Int> = runCatching {
         val prefs = appContext.getSharedPreferences("prices", Context.MODE_PRIVATE)
         val last = prefs.getLong("last", 0L)
         if (!force && System.currentTimeMillis() - last < 12 * 3600_000L) return@runCatching 0
         val ids = dao.allIds()
         var n = 0
-        ids.chunked(75).forEach { chunk ->
+        val chunks = ids.chunked(75)
+        chunks.forEachIndexed { ci, chunk ->
+            progress(ci.toFloat() / chunks.size.coerceAtLeast(1))
             val res = scryfall.collectionById(
                 com.example.antimarcipan.data.scryfall.IdCollectionRequest(
                     chunk.map { com.example.antimarcipan.data.scryfall.IdIdentifier(it) }
@@ -346,6 +348,18 @@ class CollectionRepository(
 
     /** Dostáhne chybějící náhledy u karet, které je ještě nemají lokálně. */
     suspend fun backfillImages() {
+        // Po obnově zálohy (i z jiné instalace) srovnat cesty k obrázkům a dostáhnout chybějící.
+        withContext(Dispatchers.IO) {
+            val dir = File(appContext.filesDir, "card_images")
+            for (c in dao.cardsWithImageUrl()) {
+                val f = File(dir, "${c.scryfallId}.jpg")
+                if (f.exists() && f.length() > 0) {
+                    if (c.localImagePath != f.absolutePath) dao.setLocalImage(c.scryfallId, f.absolutePath)
+                } else if (c.localImagePath != null) {
+                    dao.clearLocalImage(c.scryfallId)
+                }
+            }
+        }
         val missing = dao.cardsWithoutLocalImage()
         for (c in missing) {
             val url = c.imageUrl ?: continue

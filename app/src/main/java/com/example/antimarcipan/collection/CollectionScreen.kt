@@ -48,6 +48,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RichTooltip
@@ -221,35 +222,52 @@ fun CollectionScreen(
             }
         }
 
-        // Informační lišta: počet, cena a ruční aktualizace cen (ťuknutí)
+        // Informační lišta: počet, cena a ruční aktualizace cen (ťuknutí). Ceny se neaktualizují samy;
+        // po týdnu se tlačítko zvýrazní.
         val refreshing by vm.priceRefreshing.collectAsStateWithLifecycle()
         val updatedAt by vm.priceUpdatedAt.collectAsStateWithLifecycle()
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
-                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.18f))
-                .clickable(enabled = !refreshing) {
-                    vm.refreshPricesNow { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
+        val priceProgress by vm.priceProgress.collectAsStateWithLifecycle()
+        val stale = updatedAt == 0L || System.currentTimeMillis() - updatedAt > 7 * 86_400_000L
+        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp)) {
+            Row(
+                Modifier.fillMaxWidth()
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp))
+                    .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.18f))
+                    .padding(start = 10.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(tr("{0} ks", totalQty), style = MaterialTheme.typography.labelLarge)
+                com.example.antimarcipan.ui.totalPriceLabel(source.map { it to it.quantity.coerceAtLeast(1) })?.let {
+                    Text("  ·  $it", style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0xFF8FD6A0), maxLines = 1)
                 }
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text("$totalQty ks", style = MaterialTheme.typography.labelLarge)
-            com.example.antimarcipan.ui.totalPriceLabel(source.map { it to it.quantity.coerceAtLeast(1) })?.let {
-                Text("  ·  $it", style = MaterialTheme.typography.labelLarge, color = androidx.compose.ui.graphics.Color(0xFF8FD6A0), maxLines = 1)
+                Spacer(Modifier.weight(1f))
+                if (!stale || refreshing) Text(
+                    when {
+                        refreshing -> tr("aktualizuji ceny…")
+                        else -> tr("ceny") + " " + android.text.format.DateUtils.getRelativeTimeSpanString(updatedAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                )
+                if (stale && !refreshing) androidx.compose.material3.FilledTonalButton(
+                    onClick = { vm.refreshPricesNow { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    modifier = Modifier.height(30.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                        containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary,
+                    ),
+                ) {
+                    Icon(Icons.Filled.Refresh, null, Modifier.size(14.dp))
+                    Text(" " + tr("Aktualizovat ceny"), style = MaterialTheme.typography.labelMedium)
+                } else IconButton(
+                    onClick = { vm.refreshPricesNow { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } },
+                    enabled = !refreshing, modifier = Modifier.size(32.dp),
+                ) { Icon(Icons.Filled.Refresh, contentDescription = tr("Aktualizovat ceny"), Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
             }
-            Spacer(Modifier.weight(1f))
-            Text(
-                when {
-                    refreshing -> "aktualizuji…"
-                    updatedAt == 0L -> tr("ceny neaktuální")
-                    else -> "ceny " + android.text.format.DateUtils.getRelativeTimeSpanString(updatedAt, System.currentTimeMillis(), android.text.format.DateUtils.MINUTE_IN_MILLIS)
-                },
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+            if (refreshing) androidx.compose.material3.LinearProgressIndicator(
+                progress = { priceProgress },
+                modifier = Modifier.fillMaxWidth().height(2.dp).padding(horizontal = 6.dp),
             )
-            if (refreshing) androidx.compose.material3.CircularProgressIndicator(Modifier.padding(start = 6.dp).size(14.dp), strokeWidth = 2.dp)
-            else Icon(Icons.Filled.Refresh, contentDescription = tr("Aktualizovat ceny"), Modifier.padding(start = 6.dp).size(16.dp), tint = MaterialTheme.colorScheme.primary)
         }
 
         HorizontalDivider()

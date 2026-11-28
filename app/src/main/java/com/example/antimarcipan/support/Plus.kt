@@ -49,11 +49,10 @@ fun PlusOffer(feature: String, modifier: Modifier = Modifier, onClose: (() -> Un
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("✦", style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
         Text("Grimoar Plus", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
         Text(feature, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(
-            tr("Jednorázové odemknutí zakládání anket na srazy. Všechno ostatní — sken, sbírka, balíky, Rádce, počítadlo životů i hlasování v anketách — zůstává zdarma. Jako poděkování dostaneš i zlatou hvězdičku ✦."),
+            tr("Jednorázově odemkne zakládání anket na srazy."),
             style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
         )

@@ -65,7 +65,6 @@ fun SettingsScreen(
 
         // --- Verze / aktualizace ---
         LanguageCard()
-        SupportCard()
         if (BuildConfig.SELF_UPDATE) Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
             Column(
                 Modifier.fillMaxWidth().padding(16.dp),
@@ -174,6 +173,7 @@ fun SettingsScreen(
 
 
         BackupCard(vm)
+        SupportCard()
 
         AboutCard(sha = state.currentSha)
 
@@ -348,7 +348,7 @@ private fun BackupCard(vm: SettingsViewModel) {
     val context = LocalContext.current
 
     val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/octet-stream")
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip")
     ) { uri ->
         if (uri != null) vm.exportBackup(uri) { msg ->
             Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
@@ -460,16 +460,31 @@ private fun ThumbSizeCard() {
     }
 }
 
-/** Grimoar Plus — jednorázové odemknutí (jen verze z Google Play). */
+/** Grimoar Plus — malý řádek (jen verze z Google Play). */
 @Composable
 private fun SupportCard() {
     if (!com.example.antimarcipan.support.SupportStore.AVAILABLE) return
     val unlocked = com.example.antimarcipan.support.rememberPlusUnlocked()
-    Card(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp)) {
-        if (unlocked) Column(Modifier.fillMaxWidth().padding(16.dp)) {
-            Text("✦ Grimoar Plus", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-            Text(tr("Díky! Máš Grimoar Plus — zakládání anket je odemčené."), style = MaterialTheme.typography.bodySmall)
-        } else com.example.antimarcipan.support.PlusOffer("", Modifier.fillMaxWidth())
+    val price by com.example.antimarcipan.support.SupportStore.price.collectAsStateWithLifecycle()
+    val activity = LocalContext.current as? android.app.Activity
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp)
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text("Grimoar Plus", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(
+                if (unlocked) tr("Odemčeno — zakládání anket") else tr("Odemkne zakládání anket"),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f),
+            )
+        }
+        if (!unlocked) androidx.compose.material3.TextButton(onClick = { activity?.let { com.example.antimarcipan.support.SupportStore.buy(it) } }) {
+            Text(tr("Odemknout") + (price?.let { " · $it" } ?: ""))
+        }
     }
 }
 

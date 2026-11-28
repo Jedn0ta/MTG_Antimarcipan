@@ -4,6 +4,12 @@ package com.example.antimarcipan.i18n
 val EN: Map<String, String> by lazy {
     HashMap<String, String>(1200).apply {
         put("Podle telefonu", "Phone default")
+        put("Odemčeno — zakládání anket", "Unlocked — creating polls")
+        put("Odemkne zakládání anket", "Unlocks creating polls")
+        put("Jednorázově odemkne zakládání anket na srazy.", "One-time unlock for creating meetup polls.")
+        put("{0} ks", "{0} cards")
+        put("aktualizuji ceny…", "updating prices…")
+        put("ceny", "prices")
         put("Mám kód", "I have a code")
         put("Kód pro odemknutí", "Unlock code")
         put("Kód", "Code")

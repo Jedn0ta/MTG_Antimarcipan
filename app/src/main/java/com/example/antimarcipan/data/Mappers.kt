@@ -30,7 +30,7 @@ fun CollectionCard.colorIdentityList(): List<String> =
 
 /** Model pro Coil: přednostně lokální soubor, jinak vzdálená URL. */
 fun CollectionCard.thumbModel(): Any? =
-    localImagePath?.let { java.io.File(it) } ?: imageUrl
+    localImagePath?.let { java.io.File(it) }?.takeIf { it.exists() } ?: imageUrl
 
 /** Odkaz na kartu na Gathereru; když konkrétní tisk chybí, hledání podle jména. */
 fun CollectionCard.gathererLink(): String {

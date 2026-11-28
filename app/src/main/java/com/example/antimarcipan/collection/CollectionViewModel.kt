@@ -34,13 +34,15 @@ class CollectionViewModel(
 
     val priceRefreshing = kotlinx.coroutines.flow.MutableStateFlow(false)
     val priceUpdatedAt = kotlinx.coroutines.flow.MutableStateFlow(repo.lastPriceUpdate())
+    val priceProgress = kotlinx.coroutines.flow.MutableStateFlow(0f)
 
     /** Ruční aktualizace cen ze Scryfallu. */
     fun refreshPricesNow(onDone: (String) -> Unit) {
         if (priceRefreshing.value) return
         priceRefreshing.value = true
         viewModelScope.launch {
-            val r = repo.refreshPrices(force = true)
+            priceProgress.value = 0f
+            val r = repo.refreshPrices(force = true) { priceProgress.value = it }
             priceRefreshing.value = false
             priceUpdatedAt.value = repo.lastPriceUpdate()
             onDone(r.fold({ tr("Ceny aktualizovány ({0} karet)", it) }, { tr("Ceny se nepodařilo aktualizovat — internet?") }))
@@ -48,7 +50,6 @@ class CollectionViewModel(
     }
 
     init {
-        viewModelScope.launch { repo.refreshPrices(); priceUpdatedAt.value = repo.lastPriceUpdate() }
         // Dostáhne náhledy u karet, které je ještě nemají lokálně uložené.
         viewModelScope.launch { repo.backfillImages() }
     }

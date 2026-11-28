@@ -80,6 +80,12 @@ interface CollectionDao {
 
     @Query("SELECT * FROM collection_cards WHERE localImagePath IS NULL AND imageUrl IS NOT NULL")
     suspend fun cardsWithoutLocalImage(): List<CollectionCard>
+
+    @Query("SELECT * FROM collection_cards WHERE imageUrl IS NOT NULL")
+    suspend fun cardsWithImageUrl(): List<CollectionCard>
+
+    @Query("UPDATE collection_cards SET localImagePath = NULL WHERE scryfallId = :id")
+    suspend fun clearLocalImage(id: String)
 }
 
 @Dao
