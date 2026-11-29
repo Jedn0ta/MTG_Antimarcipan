@@ -59,6 +59,9 @@ jobs:
           # Bez upload klíče je AAB jen kontrola překladu — nenahrávat (špatný podpis).
           if [ -z "$UPLOAD_KEYSTORE_B64" ]; then rm app/build/outputs/bundle/playRelease/*.aab; fi
 
+      - name: Check 16 KB page size alignment
+        run: python3 .github/check16k.py app/build/outputs/apk/github/debug/app-debug.apk || true
+
       - name: Upload AAB as artifact
         uses: actions/upload-artifact@v4
         with:
