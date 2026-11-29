@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
@@ -9,6 +10,9 @@
     <!-- Instalace staženého APK při aktualizaci z GitHubu -->
 
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+
+    <!-- Bez reklam: reklamní ID nepoužíváme (odstranit, i kdyby ho přidala knihovna). -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
     <queries>
         <package android:name="com.anthropic.claude" />
