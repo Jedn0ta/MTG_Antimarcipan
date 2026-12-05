@@ -116,7 +116,6 @@ fun CollectionScreen(
     var tab by remember { mutableStateOf(0) } // 0 sbírka, 1 wishlist, 2 draft
     val showWishlist = tab == 1
     val showDraft = tab == 2
-    val showPlayground = false
     val fstate by vm.cardFilter.collectAsStateWithLifecycle()
     val base = when (tab) { 1 -> wishlist; 2 -> drafts; else -> cards }
     val filterOptions = remember(base) { com.example.antimarcipan.ui.filter.buildFilterOptions(base) }
@@ -268,16 +267,14 @@ fun CollectionScreen(
 
         // Akce podle režimu: ve sbírce swipe = do balíku, dlouhé podržení = smazat;
         // na wishlistu swipe = přesun do sbírky, dlouhé podržení = pryč z wishlistu.
-        val onSwipe: (CollectionCard) -> Unit = if (showWishlist || showDraft || showPlayground) {
+        val onSwipe: (CollectionCard) -> Unit = if (showWishlist || showDraft) {
             { card -> vm.wishlistToCollection(card.scryfallId) {
                 Toast.makeText(context, tr("„{0}“ přesunuto do sbírky", (card.name)), Toast.LENGTH_SHORT).show()
             } }
         } else {
             { card -> pendingAddDeck = card }
         }
-        val onDelete: (CollectionCard) -> Unit = if (showPlayground) {
-            { card -> vm.removeFromPlayground(card) }
-        } else if (showDraft) {
+        val onDelete: (CollectionCard) -> Unit = if (showDraft) {
             { card -> pendingDelete = card }
         } else if (showWishlist) {
             { card -> vm.removeFromWishlist(card.scryfallId) }
@@ -287,16 +284,14 @@ fun CollectionScreen(
 
         if (source.isEmpty()) {
             EmptyState(
-                if (showPlayground && !fstate.isActive) tr("Playground je prázdný")
-                else if (showDraft && !fstate.isActive) tr("Žádné rozpracované karty")
+                if (showDraft && !fstate.isActive) tr("Žádné rozpracované karty")
                 else if (showWishlist && !fstate.isActive) tr("Wishlist je prázdný") else if (fstate.isActive) tr("Nic nenalezeno") else tr("Zatím prázdno"),
-                if (showPlayground) tr("Při skenování ťukni na „Playground“ — karta se sem uloží k prozkoumání.")
-                else if (showDraft) tr("Sem patří karty naskenované do poolu draftu / sealed balíku, dokud je nepřidáš do sbírky.")
+                if (showDraft) tr("Sem patří karty naskenované do poolu draftu / sealed balíku, dokud je nepřidáš do sbírky.")
                 else if (showWishlist) tr("Přidej karty na wishlist ze skenu nebo ručně.")
                 else if (fstate.isActive) tr("Zkus upravit filtr.") else tr("Naskenuj první kartu v záložce Sken."),
             )
         } else if (gridMode) {
-            androidx.compose.runtime.CompositionLocalProvider(com.example.antimarcipan.ui.LocalCardList provides (if (section == 0) source else lands + spells), com.example.antimarcipan.ui.LocalCardRemoveAction provides (when { showPlayground -> tr("Odebrat z playgroundu"); showWishlist -> tr("Odebrat z wishlistu"); showDraft -> tr("Smazat z draftu"); else -> tr("Odstranit ze sbírky") } to { c: CollectionCard -> pendingDelete = c })) {
+            androidx.compose.runtime.CompositionLocalProvider(com.example.antimarcipan.ui.LocalCardList provides (if (section == 0) source else lands + spells), com.example.antimarcipan.ui.LocalCardRemoveAction provides (when { showWishlist -> tr("Odebrat z wishlistu"); showDraft -> tr("Smazat z draftu"); else -> tr("Odstranit ze sbírky") } to { c: CollectionCard -> pendingDelete = c })) {
             androidx.compose.foundation.lazy.grid.LazyVerticalGrid(
                 columns = androidx.compose.foundation.lazy.grid.GridCells.Adaptive((90 * com.example.antimarcipan.ui.LocalThumbScale.current.grid).dp),
                 modifier = Modifier.weight(1f),
@@ -312,7 +307,7 @@ fun CollectionScreen(
             }
             }
         } else {
-            androidx.compose.runtime.CompositionLocalProvider(com.example.antimarcipan.ui.LocalCardList provides (if (section == 0) source else lands + spells), com.example.antimarcipan.ui.LocalCardRemoveAction provides (when { showPlayground -> tr("Odebrat z playgroundu"); showWishlist -> tr("Odebrat z wishlistu"); showDraft -> tr("Smazat z draftu"); else -> tr("Odstranit ze sbírky") } to { c: CollectionCard -> pendingDelete = c })) {
+            androidx.compose.runtime.CompositionLocalProvider(com.example.antimarcipan.ui.LocalCardList provides (if (section == 0) source else lands + spells), com.example.antimarcipan.ui.LocalCardRemoveAction provides (when { showWishlist -> tr("Odebrat z wishlistu"); showDraft -> tr("Smazat z draftu"); else -> tr("Odstranit ze sbírky") } to { c: CollectionCard -> pendingDelete = c })) {
             LazyColumn(Modifier.weight(1f)) {
                 if (section == 0) collectionListSection(tr("Vše ({0})", (source.size)), source, context, vm, onSwipe, onDelete) { pendingEdition = it }
                 else {
@@ -357,13 +352,12 @@ fun CollectionScreen(
 
     pendingDelete?.let { card ->
         ConfirmDialog(
-            title = if (showPlayground) tr("Odebrat z playgroundu?") else if (showWishlist) tr("Odebrat z wishlistu?") else tr("Smazat kartu?"),
-            message = if (showPlayground) "Odebrat „${card.name}“ z playgroundu?"
-            else if (showWishlist) "Odebrat „${card.name}“ z wishlistu?"
+            title = if (showWishlist) tr("Odebrat z wishlistu?") else tr("Smazat kartu?"),
+            message = if (showWishlist) "Odebrat „${card.name}“ z wishlistu?"
             else tr("Opravdu odstranit „{0}“ ze sbírky (všechny kusy)? Tohle nejde vrátit.", (card.name)),
-            confirmText = if (showPlayground || showWishlist) tr("Odebrat") else tr("Smazat"),
+            confirmText = if (showWishlist) tr("Odebrat") else tr("Smazat"),
             onConfirm = {
-                if (showPlayground) vm.removeFromPlayground(card) else vm.remove(card.scryfallId)
+                vm.remove(card.scryfallId)
                 pendingDelete = null
             },
             onDismiss = { pendingDelete = null },

@@ -177,20 +177,6 @@ class CollectionRepository(
         card.id
     }.getOrNull()
 
-    /** Playground — prozkoumané karty. */
-    val playground: Flow<List<CollectionCard>> = dao.observePlayground()
-
-    suspend fun addToPlayground(card: ScryfallCard) {
-        val e = dao.findById(card.id)
-        if (e != null) { dao.setPlayground(card.id, true); return }
-        val local = card.bestImageUrl?.let { downloadImage(it, card.id) }
-        dao.upsert(card.toCollectionCard().copy(localImagePath = local, owned = false, wishlist = false, playground = true, quantity = 0))
-    }
-
-    /** Odebere z playgroundu; karta, která jinde není, se smaže úplně. */
-    suspend fun removeFromPlayground(c: CollectionCard) {
-        if (!c.owned && !c.wishlist && c.quantity <= 0) dao.delete(c.scryfallId) else dao.setPlayground(c.scryfallId, false)
-    }
 
     /** Nezařazené karty (draft / rozpracované, např. pool limited balíku). */
     val unsorted: Flow<List<CollectionCard>> = dao.observeUnsorted()
