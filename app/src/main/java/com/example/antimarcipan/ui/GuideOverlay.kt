@@ -100,7 +100,7 @@ private val NODES: Map<String, GuideNode> = listOf(
     ),
     GuideNode(
         "g_swipe", tr("Swipe řádku"),
-        tr("Ve sbírce chyť řádek za levý okraj a táhni doprava. Až přejedeš půlku displeje, pusť — vybereš balík a karta se přidá (pokud tam je, přidá se kus). Ve Wishlistu, Draftu a Playgroundu swipe přesune kartu do sbírky."),
+        tr("Ve sbírce chyť řádek za levý okraj a táhni doprava. Až přejedeš půlku displeje, pusť — vybereš balík a karta se přidá (pokud tam je, přidá se kus). Ve Wishlistu a Draftu swipe přesune kartu do sbírky."),
         mock = { MockSwipe() },
     ),
     GuideNode(
@@ -122,7 +122,7 @@ private val NODES: Map<String, GuideNode> = listOf(
     ),
     GuideNode(
         "s_found", tr("Nalezená karta"),
-        tr("Karta zůstane na obrazovce, dokud nerozhodneš:\n• Do sbírky / Do balíku\n• Wishlist / Playground (odložit k prozkoumání)\n• Skenovat dál\nŤukem na edici vybereš jiný tisk (obrázek i cena)."),
+        tr("Karta zůstane na obrazovce, dokud nerozhodneš:\n• Do sbírky / Do balíku\n• Wishlist\n• Skenovat dál\nŤukem na edici vybereš jiný tisk (obrázek i cena)."),
         mock = { MockFoundButtons() },
     ),
     GuideNode(
@@ -143,14 +143,14 @@ private val NODES: Map<String, GuideNode> = listOf(
     // ---------- Sbírka
     GuideNode(
         "collection", tr("Sbírka"),
-        tr("Nahoře záložky Sbírka / Wishlist / Draft / Playground, pod nimi počet kusů a cena. Vpravo přepínač seznam/mřížka a filtr."),
+        tr("Nahoře záložky Sbírka / Wishlist / Draft, pod nimi počet kusů a cena. Vpravo přepínač seznam/mřížka a filtr."),
         mock = { MockCollection() },
         children = listOf("c_tabs", "c_filter", "c_edition", "c_gatherer", "c_notes", "c_delete"),
     ),
     GuideNode(
         "c_tabs", tr("Záložky"),
-        tr("• Sbírka — co vlastníš.\n• Wishlist — co chceš (s poznámkou, např. ke kterému kombu).\n• Draft — karty z poolu draftu/sealedu, ještě nejsou ve sbírce.\n• Playground — karty odložené ze skeneru k prozkoumání."),
-        mock = { MockChips(listOf(tr("Sbírka"), "Wishlist", "Draft", "Playground"), 1) },
+        tr("• Sbírka — co vlastníš.\n• Wishlist — co chceš (s poznámkou, např. ke kterému kombu).\n• Draft — karty z poolu draftu/sealedu, ještě nejsou ve sbírce."),
+        mock = { MockChips(listOf(tr("Sbírka"), "Wishlist", "Draft"), 1) },
     ),
     GuideNode(
         "c_filter", tr("Filtr a řazení"),
@@ -174,7 +174,7 @@ private val NODES: Map<String, GuideNode> = listOf(
     ),
     GuideNode(
         "c_delete", tr("Smazání karty"),
-        tr("Jen z detailu karty: ťuk na náhled → červené „Odstranit ze sbírky“ → potvrdit. Ve Wishlistu/Playgroundu se karta jen odebere ze záložky."),
+        tr("Jen z detailu karty: ťuk na náhled → červené „Odstranit ze sbírky“ → potvrdit. Ve Wishlistu se karta jen odebere ze záložky."),
         mock = { MockDetailDialog(showDelete = true) },
     ),
     // ---------- Balíky
@@ -526,7 +526,7 @@ private fun MockFoundButtons() {
         Row(verticalAlignment = Alignment.CenterVertically) { MiniCard(44, 61); Spacer(Modifier.width(8.dp)); Column { Text("Llanowar Elves", fontSize = 11.sp, color = Gold); Line(0.5f, Muted, 5) } }
         Spacer(Modifier.weight(1f))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { MockBtn(tr("Do sbírky"), true); MockBtn(tr("Do balíku")) }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { MockBtn("Wishlist"); MockBtn("Playground") }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { MockBtn("Wishlist") }
         Text(tr("Skenovat dál"), Modifier.fillMaxWidth(), textAlign = TextAlign.Center, fontSize = 11.sp, color = Gold)
     }
 }
@@ -571,7 +571,7 @@ private fun MockTopBar() {
 private fun MockCollection() {
     Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            listOf(tr("Sbírka"), "Wishlist", "Draft", "Playground").forEachIndexed { i, l ->
+            listOf(tr("Sbírka"), "Wishlist", "Draft").forEachIndexed { i, l ->
                 Text(l, Modifier.clip(RoundedCornerShape(6.dp)).background(if (i == 0) Gold else Color.Transparent).border(1.dp, Gold, RoundedCornerShape(6.dp)).padding(horizontal = 5.dp, vertical = 3.dp), fontSize = 9.sp, color = if (i == 0) Ink else GoldLight)
             }
         }

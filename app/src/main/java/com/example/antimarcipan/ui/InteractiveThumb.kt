@@ -176,7 +176,7 @@ private fun FullCardPager(cards: List<CollectionCard>, start: Int, onDismiss: ()
 }
 
 @Composable
-private fun FullCardDialog(model: Any, onDismiss: () -> Unit) {
+internal fun FullCardDialog(model: Any, onDismiss: () -> Unit) {
     Dialog(onDismissRequest = onDismiss) {
         AsyncImage(
             model = model,

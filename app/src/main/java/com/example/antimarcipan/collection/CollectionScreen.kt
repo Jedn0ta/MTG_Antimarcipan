@@ -113,13 +113,12 @@ fun CollectionScreen(
 
     val wishlist by vm.wishlist.collectAsStateWithLifecycle()
     val drafts by vm.drafts.collectAsStateWithLifecycle()
-    val playgroundCards by vm.playground.collectAsStateWithLifecycle()
     var tab by remember { mutableStateOf(0) } // 0 sbírka, 1 wishlist, 2 draft
     val showWishlist = tab == 1
     val showDraft = tab == 2
-    val showPlayground = tab == 3
+    val showPlayground = false
     val fstate by vm.cardFilter.collectAsStateWithLifecycle()
-    val base = when (tab) { 1 -> wishlist; 2 -> drafts; 3 -> playgroundCards; else -> cards }
+    val base = when (tab) { 1 -> wishlist; 2 -> drafts; else -> cards }
     val filterOptions = remember(base) { com.example.antimarcipan.ui.filter.buildFilterOptions(base) }
     val source = remember(base, fstate) { base.filter { fstate.matches(it) } }
     val totalQty = source.sumOf { it.quantity }
@@ -149,11 +148,6 @@ fun CollectionScreen(
                 selected = tab == 2,
                 onClick = { tab = 2 },
                 label = { Text("Draft") },
-            )
-            com.example.antimarcipan.ui.GoldChip(
-                selected = tab == 3,
-                onClick = { tab = 3 },
-                label = { Text("Playground") },
             )
         }
         if (showControls) {
@@ -310,10 +304,10 @@ fun CollectionScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                if (section == 0) collectionGridSection(tr("Vše ({0})", (source.size)), source)
+                if (section == 0) collectionGridSection(tr("Vše ({0})", (source.size)), source, onSwipe)
                 else {
-                    collectionGridSection("Land (${lands.size})", lands)
-                    collectionGridSection("Spell (${spells.size})", spells)
+                    collectionGridSection("Land (${lands.size})", lands, onSwipe)
+                    collectionGridSection("Spell (${spells.size})", spells, onSwipe)
                 }
             }
             }

@@ -99,7 +99,7 @@ fun ScanScreen(
     val state by vm.state.collectAsStateWithLifecycle()
     val quickId = state.candidate?.id
     androidx.compose.runtime.LaunchedEffect(quickId) {
-        if (state.quickMode && quickId != null) vm.quickSave()
+        // Rychlý sken jen ukáže kartu a rulings, nic neukládá.
     }
     val decks by vm.decks.collectAsStateWithLifecycle()
 
@@ -303,7 +303,6 @@ fun ScanScreen(
                             onDismiss = vm::dismissCandidate,
                             onAddCollection = vm::addToCollection,
                             onAddWishlist = vm::addToWishlist,
-                            onAddPlayground = vm::addToPlayground,
                             onAddDeck = vm::addToDeck,
                             onLoadPrints = vm::loadPrints,
                             onSelectPrint = vm::selectPrint,
@@ -545,7 +544,6 @@ private fun CandidateCard(
     onDismiss: () -> Unit,
     onAddCollection: () -> Unit,
     onAddWishlist: () -> Unit,
-    onAddPlayground: () -> Unit,
     onAddDeck: (Long) -> Unit,
     onLoadPrints: () -> Unit,
     onSelectPrint: (com.example.antimarcipan.data.scryfall.ScryfallCard) -> Unit,
@@ -561,7 +559,27 @@ private fun CandidateCard(
             verticalAlignment = Alignment.Top,
         ) {
             // Větší náhled nalezené karty — líp poznáš správnou edici
-            CardThumb(candidate.bestImageUrl, width = 104.dp, height = 145.dp)
+            // Ťuknutím zvětšit; pod náhledem cena
+            var showBig by remember { mutableStateOf(false) }
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Box(Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)).clickable { showBig = true }) {
+                    CardThumb(candidate.bestImageUrl, width = 104.dp, height = 145.dp)
+                }
+                val eur = candidate.prices?.eur
+                val usd = candidate.prices?.usd
+                Text(
+                    when {
+                        eur != null -> "€ $eur"
+                        usd != null -> "$ $usd"
+                        else -> tr("cena neznámá")
+                    },
+                    Modifier.padding(top = 4.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = if (eur != null || usd != null) androidx.compose.ui.graphics.Color(0xFF8FD6A0) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
+                )
+                candidate.prices?.eurFoil?.let { Text("foil € $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)) }
+            }
+            if (showBig) com.example.antimarcipan.ui.FullCardDialog(candidate.bestImageUrl ?: "") { showBig = false }
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
@@ -642,12 +660,9 @@ private fun CandidateCard(
                 OutlinedButton(onClick = onAddWishlist, modifier = Modifier.weight(1f), contentPadding = pad) {
                     Text("Wishlist", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
                 }
-                OutlinedButton(onClick = onAddPlayground, modifier = Modifier.weight(1f), contentPadding = pad) {
-                    Text("Playground", maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
+                TextButton(onClick = onDismiss, modifier = Modifier.weight(1f), contentPadding = pad) {
+                    Text(tr("Skenovat dál"), maxLines = 1, style = MaterialTheme.typography.labelLarge)
                 }
-            }
-            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
-                Text(tr("Skenovat dál"), style = MaterialTheme.typography.labelLarge)
             }
         }
     }

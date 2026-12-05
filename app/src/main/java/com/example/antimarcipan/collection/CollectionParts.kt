@@ -145,12 +145,15 @@ internal fun LazyListScope.collectionListSection(
     }
 }
 
-internal fun LazyGridScope.collectionGridSection(title: String, cards: List<CollectionCard>) {
+internal fun LazyGridScope.collectionGridSection(title: String, cards: List<CollectionCard>, onSwipe: (CollectionCard) -> Unit = {}) {
     if (cards.isEmpty()) return
     item(span = { GridItemSpan(maxLineSpan) }, key = "gh-$title") { SectionHeaderC(title) }
     items(cards, key = { it.scryfallId }) { card ->
-        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-            ScaledGridThumb(card)
+        // I v mřížce: táhni kartu doprava → do balíku
+        SwipeToAddDeck(onRequestAddToDeck = { onSwipe(card) }, threshold = 0.4f) {
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                ScaledGridThumb(card)
+            }
         }
     }
 }
@@ -165,6 +168,7 @@ internal fun ScaledGridThumb(card: CollectionCard) {
 @Composable
 internal fun SwipeToAddDeck(
     onRequestAddToDeck: () -> Unit,
+    threshold: Float = 0.5f,
     content: @Composable () -> Unit,
 ) {
     val dismissState = rememberSwipeToDismissBoxState(
@@ -173,7 +177,7 @@ internal fun SwipeToAddDeck(
             false // nemizí — jen vyvolá akci
         },
         // Akce se spustí až když levý okraj karty přejede přes polovinu displeje.
-        positionalThreshold = { totalDistance -> totalDistance * 0.5f },
+        positionalThreshold = { totalDistance -> totalDistance * threshold },
     )
     SwipeToDismissBox(
         state = dismissState,
@@ -191,8 +195,15 @@ internal fun SwipeToAddDeck(
                             Color.Transparent,
                         )
                     )
+                ),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    tr("→ do balíku"), Modifier.padding(start = 10.dp),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = if (armed) 1f else 0.4f + 0.6f * p),
                 )
-            )
+            }
         },
         content = { content() },
     )

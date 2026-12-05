@@ -329,25 +329,8 @@ class ScanViewModel(
     fun setQuickMode(on: Boolean) {
         _state.value = _state.value.copy(
             quickMode = on, multiScan = false, cornerMode = false,
-            status = if (on) tr("Rychlý sken: namiř na jméno — karta se uloží do Playgroundu a ukážou se rulings") else _state.value.status,
+            status = if (on) tr("Rychlý sken: namiř na jméno — ukáže se karta, cena a rulings") else _state.value.status,
         )
-    }
-
-    /** Rychlý sken: ulož nalezenou kartu do Playgroundu, ale nech ji na obrazovce. */
-    fun quickSave() {
-        val card = _state.value.candidate ?: return
-        viewModelScope.launch {
-            repo.addToPlayground(card)
-            _state.value = _state.value.copy(status = tr("Uloženo do Playgroundu: {0}", (card.name)))
-        }
-    }
-
-    fun addToPlayground() {
-        val card = _state.value.candidate ?: return
-        viewModelScope.launch {
-            repo.addToPlayground(card)
-            flashAdded("Do playgroundu: ${card.name}")
-        }
     }
 
     fun addToWishlist() {

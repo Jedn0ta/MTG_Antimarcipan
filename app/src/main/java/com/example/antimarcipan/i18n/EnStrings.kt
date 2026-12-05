@@ -4,6 +4,14 @@ package com.example.antimarcipan.i18n
 val EN: Map<String, String> by lazy {
     HashMap<String, String>(1200).apply {
         put("Podle telefonu", "Phone default")
+        put("cena neznámá", "price unknown")
+        put("→ do balíku", "→ to deck")
+        put("Rychlý sken: namiř na jméno — ukáže se karta, cena a rulings", "Quick scan: point at the name — you'll see the card, its price and rulings")
+        put("Ve sbírce chyť řádek za levý okraj a táhni doprava. Až přejedeš půlku displeje, pusť — vybereš balík a karta se přidá (pokud tam je, přidá se kus). Ve Wishlistu a Draftu swipe přesune kartu do sbírky.", "In the collection, drag a row (or a card in grid view) to the right. Once past the threshold, let go — pick a deck and the card is added (if it's already there, a copy is added). In Wishlist and Draft, swiping moves the card to the collection.")
+        put("Karta zůstane na obrazovce, dokud nerozhodneš:\n• Do sbírky / Do balíku\n• Wishlist\n• Skenovat dál\nŤukem na edici vybereš jiný tisk (obrázek i cena).", "The card stays on screen until you decide:\n• To collection / To deck\n• Wishlist\n• Keep scanning\nTap the image to enlarge it; tap the set to pick a different printing (image and price).")
+        put("Nahoře záložky Sbírka / Wishlist / Draft, pod nimi počet kusů a cena. Vpravo přepínač seznam/mřížka a filtr.", "Tabs at the top: Collection / Wishlist / Draft, with count and value below. On the right, list/grid toggle and filter.")
+        put("• Sbírka — co vlastníš.\n• Wishlist — co chceš (s poznámkou, např. ke kterému kombu).\n• Draft — karty z poolu draftu/sealedu, ještě nejsou ve sbírce.", "• Collection — what you own.\n• Wishlist — what you want (with a note, e.g. for which combo).\n• Draft — cards from a draft/sealed pool, not in the collection yet.")
+        put("Jen z detailu karty: ťuk na náhled → červené „Odstranit ze sbírky“ → potvrdit. Ve Wishlistu se karta jen odebere ze záložky.", "Only from card detail: tap a thumbnail → red \"Remove from collection\" → confirm. In Wishlist the card is just removed from that tab.")
         put("Odemčeno — zakládání anket", "Unlocked — creating polls")
         put("Odemkne zakládání anket", "Unlocks creating polls")
         put("Jednorázově odemkne zakládání anket na srazy.", "One-time unlock for creating meetup polls.")
