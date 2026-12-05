@@ -577,7 +577,6 @@ private fun CandidateCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = if (eur != null || usd != null) androidx.compose.ui.graphics.Color(0xFF8FD6A0) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f),
                 )
-                candidate.prices?.eurFoil?.let { Text("foil € $it", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)) }
             }
             if (showBig) com.example.antimarcipan.ui.FullCardDialog(candidate.bestImageUrl ?: "") { showBig = false }
             Column(Modifier.weight(1f)) {
